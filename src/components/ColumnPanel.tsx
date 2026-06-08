@@ -1,12 +1,7 @@
 /**
  * ColumnPanel.tsx
- * A single card representing one Excel column.
- * Shows a summary and an expand button that reveals ColumnTabs.
- *
- * NEW: accepts selectedValue + onSelect so clicking a value in the tab
- *      sets it as the active filter for downstream columns.
- *      hasUpstreamFilter: true when any column to the left has a selection
- *      (used to show the "filtered" badge on the header).
+ * Card for one Excel column. Now also accepts isParentColumn + parentSelectedValue
+ * to show the "parent" badge when this column is the active parent axis.
  */
 
 import React, { useState, useId } from 'react';
@@ -19,6 +14,8 @@ interface ColumnPanelProps {
   selectedValue: string | null;
   onSelect: (value: string | null) => void;
   hasUpstreamFilter: boolean;
+  isParentColumn?: boolean;
+  parentSelectedValue?: string | null;
 }
 
 function diversityLabel(col: ColumnData): { label: string; color: string } {
@@ -31,11 +28,8 @@ function diversityLabel(col: ColumnData): { label: string; color: string } {
 }
 
 const ColumnPanel: React.FC<ColumnPanelProps> = ({
-  column,
-  index,
-  selectedValue,
-  onSelect,
-  hasUpstreamFilter,
+  column, index, selectedValue, onSelect,
+  hasUpstreamFilter, isParentColumn = false, parentSelectedValue = null,
 }) => {
   const [expanded, setExpanded] = useState(false);
   const panelId  = useId();
@@ -43,20 +37,21 @@ const ColumnPanel: React.FC<ColumnPanelProps> = ({
   const regionId = `region-${panelId}`;
   const { label: divLabel, color: divColor } = diversityLabel(column);
 
-  const toggle = () => setExpanded(prev => !prev);
-
-  const accents = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#f97316', '#ec4899'];
+  const accents = ['#6366f1','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#f97316','#ec4899'];
   const accent  = accents[index % accents.length];
-
   const isFiltered = selectedValue !== null;
 
   return (
     <article
-      className={`col-panel ${expanded ? 'col-panel--expanded' : ''} ${isFiltered ? 'col-panel--selected' : ''}`}
+      className={[
+        'col-panel',
+        expanded         ? 'col-panel--expanded'  : '',
+        isFiltered       ? 'col-panel--selected'  : '',
+        isParentColumn   ? 'col-panel--parent'    : '',
+      ].join(' ').trim()}
       aria-labelledby={tabId}
       style={{ '--panel-accent': accent } as React.CSSProperties}
     >
-      {/* ── Header ──────────────────────────────────────── */}
       <header className="col-panel__header">
         <div className="col-panel__meta">
           <span className="col-panel__index" aria-hidden="true">
@@ -73,13 +68,17 @@ const ColumnPanel: React.FC<ColumnPanelProps> = ({
               >
                 {divLabel}
               </span>
-              {/* "filtered" badge when upstream selection narrows this column */}
-              {hasUpstreamFilter && (
+              {isParentColumn && (
+                <span className="col-panel__chip col-panel__chip--parent" aria-label="This is the parent filter column">
+                  ◈ parent
+                  {parentSelectedValue && <> · {parentSelectedValue}</>}
+                </span>
+              )}
+              {hasUpstreamFilter && !isParentColumn && (
                 <span className="col-panel__chip col-panel__chip--filtered" aria-label="Filtered by upstream selection">
                   filtered
                 </span>
               )}
-              {/* "active filter" badge when this column itself has a selection */}
               {isFiltered && (
                 <button
                   className="col-panel__chip col-panel__chip--active"
@@ -95,7 +94,6 @@ const ColumnPanel: React.FC<ColumnPanelProps> = ({
           </div>
         </div>
 
-        {/* Stat row */}
         <dl className="col-panel__stats">
           <div className="col-panel__stat">
             <dt>Unique</dt>
@@ -107,10 +105,9 @@ const ColumnPanel: React.FC<ColumnPanelProps> = ({
           </div>
         </dl>
 
-        {/* Expand button */}
         <button
           className="col-panel__toggle"
-          onClick={toggle}
+          onClick={() => setExpanded(p => !p)}
           aria-expanded={expanded}
           aria-controls={regionId}
           aria-label={`${expanded ? 'Collapse' : 'Expand'} ${column.name} column details`}
@@ -131,7 +128,6 @@ const ColumnPanel: React.FC<ColumnPanelProps> = ({
         </button>
       </header>
 
-      {/* ── Expandable region ───────────────────────────── */}
       <div
         id={regionId}
         role="region"

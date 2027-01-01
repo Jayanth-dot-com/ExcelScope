@@ -1,8 +1,8 @@
-# ColumnIQ - Excel Data Explorer
+# ExcelScope - Excel Data Explorer
 
 A modern web application for analyzing Excel spreadsheets directly in the browser.
 
-ColumnIQ helps users explore spreadsheet data by providing column-level insights, unique value statistics, frequency distributions, and interactive filtering capabilities—all without uploading data to any server.
+ExcelScope helps users explore spreadsheet data by providing column-level insights, unique value statistics, frequency distributions, and interactive filtering capabilities—all without uploading data to any server.
 
 ## Features
 
@@ -20,14 +20,14 @@ ColumnIQ helps users explore spreadsheet data by providing column-level insights
 * React
 * TypeScript
 * SheetJS (xlsx)
+* Vite and Vitest
 * CSS
 
 ## Getting Started
 
 ### Prerequisites
 
-* Node.js 18+
-* npm 9+
+* Node.js 22.12 or newer
 
 ### Installation
 
@@ -45,6 +45,12 @@ Open:
 
 ```text
 http://localhost:3000
+```
+
+### Tests
+
+```bash
+npm test
 ```
 
 ### Production Build
@@ -77,7 +83,7 @@ src/
 
 ## Privacy & Security
 
-ColumnIQ processes all files locally within the browser.
+ExcelScope processes all files locally within the browser.
 
 * No backend services
 * No cloud storage

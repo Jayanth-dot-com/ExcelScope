@@ -256,7 +256,7 @@ const App: React.FC = () => {
       <header className="app-topbar" role="banner">
         <div className="app-topbar__brand">
           <div className="app-topbar__brand-icon" aria-hidden="true">⊞</div>
-          Columa
+          ExcelScope
         </div>
         <div className="app-topbar__actions">
           {fileName && (
